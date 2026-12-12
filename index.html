@@ -96,6 +96,44 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 #pair{height:44px;font-size:14px;color:#fff;gap:6px}#pair svg{color:var(--accent)}
 #pair:disabled{opacity:.55}.logo span.sim{color:#ffc18b;font-size:12px}
 @media(max-width:365px){.logo{gap:7px}.logo span.sim{padding-left:6px;font-size:11px}#pair{font-size:13px}}
+.modes,.profiles,.meters,.legend,.graphTitle,.calibrate{display:flex;align-items:center}
+.modes{height:55px;border-bottom:1px solid var(--line);gap:8px}.modes button{flex:1;font-size:15px;min-height:42px;color:#616367;border-radius:6px}
+.modes button[aria-pressed=true]{background:var(--ink);color:white}.modes button[aria-pressed=true] svg{color:#ff814f}
+.profiles{gap:3px;background:#f0f1f3;border-radius:6px;padding:3px;flex:1;max-width:340px}
+.profiles button{flex:1;height:33px;color:#62666b;font-size:14px;white-space:nowrap;border-radius:4px}
+.profiles button[aria-pressed=true]{box-shadow:0 1px 3px #15141425;background:#fff;color:var(--ink)}
+.title{gap:8px;height:58px}#undo{color:#cc4300}.tools button{width:39px}
+.sensor.aim em{color:var(--green);font-weight:700}.sensor.aim span{color:#fff}
+.calibrate{justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:7px 0}
+.calibrate button{min-height:40px;font-size:14px;color:#b73c04}.calibrate #applyCal{color:#027055}
+#calValue{font-size:13px;color:var(--sub)}#warning{font-size:13px;color:#a52119;background:#fff0ea;padding:9px 12px;margin:8px 0;font-weight:bold;border-left:3px solid #d13723}
+.meters{justify-content:space-between;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}.meters span{flex:1;color:var(--sub);font-size:12px}.meters span:nth-child(2){text-align:center}.meters span:last-child{text-align:right}
+.meters b{display:block;font-size:20px;line-height:1.6;color:var(--ink);white-space:nowrap}.meters #volt{font-size:17px;line-height:32px}
+.graphTitle{justify-content:space-between;font-size:14px;margin:14px 0 7px}.legend{gap:12px;font-size:12px;color:var(--sub)}.legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;background:var(--c);margin-right:4px}
+#charts canvas{display:block;width:100%;height:clamp(108px,17vh,175px)}#meterNote{font-size:12px;color:var(--sub);margin:6px 0 10px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:335px;margin:16px auto;grid-template-areas:'. f .' 'l s r' '. b .'}
+.pad button{background:#eef0f2;min-height:60px;border-radius:8px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad button svg{width:30px;height:30px;pointer-events:none}.pad button.held{background:var(--accent);color:#141414}
+#brake{grid-area:s;background:#cf2424;color:white}#brake svg{width:26px;height:26px}
+.pad [data-drive='1']{grid-area:f}.pad [data-drive='2']{grid-area:l}.pad [data-drive='3']{grid-area:r}.pad [data-drive='4']{grid-area:b}
+#control .graphTitle{margin-top:8px}#control small{color:var(--sub);font-size:12px}
+@media(max-width:370px){.modes button{font-size:14px}.title{gap:3px}.profiles button{font-size:13px}.tools button{width:35px}.legend{gap:6px}}
+@media(max-height:770px) and (max-width:549px){.pad{margin:10px auto}.pad button{min-height:52px}.meters{padding:7px 0}.title{height:49px}.modes{height:50px}nav button{height:39px}.row{padding:5px 0 3px}.key button{height:39px}}
+@media(min-width:860px){.modes{height:72px}.modes button{min-height:48px;font-size:16px}.title{height:70px}.pad{margin:35px auto}.pad button{height:88px}.graphTitle{margin:20px 0 8px}}
+@media(orientation:landscape) and (min-width:560px) and (max-height:500px){.modes,.title{height:46px}.modes button{font-size:14px;min-height:37px}.meters{padding:4px 0}.pad{gap:5px;margin:6px auto;max-width:278px}.pad button{min-height:45px}#control .graphTitle{margin:5px 0}#charts canvas{height:100px}}
+@media(min-height:771px) and (max-height:900px) and (max-width:549px){
+  .row{padding:6px 0 4px}.caption output{font-size:21px}.key{margin-top:0}.key button{height:39px}
+  #charts canvas{height:98px}.meters{padding:8px 0}.graphTitle{margin:9px 0 5px}
+}
+@media(max-height:720px) and (max-width:549px){
+  .driving .diagram{height:172px}.driving .robot{max-width:108px;bottom:3%}.driving .sensor{top:4px}.driving .ground{top:57%}
+  .driving .tuning{min-height:0}.driving .bar{position:static}
+}
+@media(max-height:635px) and (max-width:549px){
+  .driving .diagram{height:105px}.driving .robot,.driving #radar,.driving .sensor em{display:none}
+  .driving .sensor span{margin-bottom:1px}.driving .sensor strong{font-size:18px}.driving .ground{top:54%}
+  .driving #s3{left:26%}.driving #s4{left:74%}
+}
 </style>
 </head>
 <body>
@@ -112,9 +150,25 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 </section>
 <section class="tuning">
   <div class="settings">
-    <div class="title"><h1>車輛調校</h1><div class="tools"><small id="edited" hidden>未儲存</small><button id="undo" title="取消修改" aria-label="取消修改" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button id="reset" title="還原預設值" aria-label="還原預設值"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+    <div class="modes" role="group" aria-label="控制台"><button data-view="tune" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>調校</button><button data-view="charts" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>圖表</button><button data-view="control" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>手動</button></div>
+    <div id="warning" role="alert" hidden></div>
+    <div id="tune">
+    <div class="title"><div class="profiles" role="group" aria-label="設定組別"><button data-profile="0">保守</button><button data-profile="1">平衡</button><button data-profile="2">進取</button></div><div class="tools"><button id="undo" title="取消修改" aria-label="取消修改" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button id="reset" title="還原預設值" aria-label="還原預設值"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
     <nav aria-label="調校類別"><button data-tab="0" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>感應器</button><button data-tab="1" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>摩打</button><button data-tab="2" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>防跌</button></nav>
+    <div id="calibrateRow" class="calibrate" hidden><button id="calibrate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>校準地面</button><span id="calValue"></span><button id="applyCal" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>採用</button></div>
     <div id="editor"></div>
+    </div>
+    <div id="meters" class="meters" hidden><span>M3 左輪 RPM<b id="rpmL">--</b></span><span>電池電壓<b id="volt">未接入</b></span><span>M4 右輪 RPM<b id="rpmR">--</b></span></div>
+    <div id="charts" hidden>
+      <div class="graphTitle"><b>對手距離 · cm</b><div class="legend"><span><i style="--c:#087cba"></i>左</span><span><i style="--c:#e65312"></i>中</span><span><i style="--c:#108165"></i>右</span></div></div>
+      <canvas id="frontGraph" aria-label="前方三隻感應器最近十秒距離"></canvas>
+      <div class="graphTitle"><b>離地距離 · cm</b><div class="legend"><span><i style="--c:#087cba"></i>左</span><span><i style="--c:#108165"></i>右</span><span><i style="--c:#c62828"></i>警戒</span></div></div>
+      <canvas id="floorGraph" aria-label="兩隻對地感應器最近十秒距離"></canvas><p id="meterNote"></p>
+    </div>
+    <div id="control" hidden>
+      <div class="graphTitle"><b id="handTitle">按住行駛</b><small>前方防跌 · 後退上限 0.6 秒</small></div>
+      <div class="pad"><button data-drive="1" aria-label="前進" title="前進"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button><button data-drive="2" aria-label="左轉" title="左轉"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button><button id="brake" aria-label="停車" title="停車"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button><button data-drive="3" aria-label="右轉" title="右轉"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button><button data-drive="4" aria-label="後退" title="後退"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button></div>
+    </div>
   </div>
   <div class="bar"><p id="message" role="status"></p><div class="actions"><button class="drive" id="run" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試</button><button class="save" id="save" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>儲存設定</button></div></div>
 </section>
@@ -129,14 +183,24 @@ const options=[
   ['searchSpeed','原地轉圈速度',4,20,1,''],['approachSpeed','追蹤速度',8,30,1,''],
   ['pushSpeed','近距離推進速度',8,35,1,''],['insideSpeed','轉向內輪速度',3,20,1,''],
   ['edgeMm','離地警戒距離',40,100,1,'cm'],['backSpeed','後退速度',4,16,1,''],
-  ['turnSpeed','避邊轉向速度',4,20,1,''],['turnMs','避邊轉向時間',80,400,10,'ms']
+  ['turnSpeed','避邊轉向速度',4,20,1,''],['turnMs','避邊轉向時間',80,400,10,'ms'],
+  ['lockMs','失去目標記憶時間',0,800,20,'ms']
 ];
-const groups=[options.slice(0,2),options.slice(2,6),options.slice(6)];
-const defaults={targetMm:100,pushRangeMm:50,edgeMm:65,searchSpeed:10,approachSpeed:20,pushSpeed:25,insideSpeed:10,backSpeed:10,turnSpeed:10,turnMs:180};
+const groups=[[options[0],options[1],options[10]],options.slice(2,6),options.slice(6,10)];
+const defaults={targetMm:100,pushRangeMm:50,edgeMm:65,searchSpeed:10,approachSpeed:20,pushSpeed:25,insideSpeed:10,backSpeed:10,turnSpeed:10,turnMs:180,lockMs:300};
+const presets=[{...defaults,searchSpeed:7,approachSpeed:14,pushSpeed:18,insideSpeed:7,backSpeed:8,turnSpeed:8,turnMs:200,lockMs:200},defaults,
+  {...defaults,targetMm:250,pushRangeMm:70,searchSpeed:13,approachSpeed:25,pushSpeed:30,turnSpeed:12,lockMs:400}];
+const profileNames=['保守','平衡','進取'];
 const labels=['左前方','正前方','右前方','左前地面','右前地面'];
 const actions={STOP:'已停車',WAIT_GROUND:'等候地面',CONFIRM_GROUND:'確認地面',BACK:'避邊後退',BACK_LIMIT:'後退已達上限',TURN_LEFT:'避邊左轉',TURN_RIGHT:'避邊右轉',SEARCH_LEFT:'向左搜尋',SEARCH_RIGHT:'向右搜尋',PUSH:'正面推進',APPROACH:'向前追蹤',TRACK_LEFT:'向左追蹤',TRACK_RIGHT:'向右追蹤'};
 let draft={...defaults}, stored={...defaults}, live=null, tab=0, busy=false, connected=false, notice='',noticeError=false, owned=null, requestId=0, fetching=false, initial=true, msgTimer;
-const dirty=()=>options.some(([k])=>draft[k]!==stored[k]);
+Object.assign(actions,{RELOCK_LEFT:'向左搵返',RELOCK_RIGHT:'向右搵返',WAIT_FRONT:'前方失聯',MAN_FORWARD:'手動前進',MAN_LEFT:'手動左轉',MAN_RIGHT:'手動右轉',MAN_BACK:'手動後退'});
+let view='tune',selected=1,hold=null;
+const changedValues=(a,b)=>options.some(([k])=>a[k]!==b[k]);
+const dirty=()=>selected!==(live?.profile??1)||changedValues(draft,stored);
+const fault=v=>v===-1||v===-2||v===-4;
+const canDrive=()=>connected&&live.ready&&!live.running&&!live.locked&&!live.stale&&live.motorOK&&!busy&&!dirty()&&!live.cal.active;
+const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
 function errorMessage(t=draft){
   if(t.pushRangeMm>t.targetMm)return '加速距離不可大過偵測距離。';
   if(t.insideSpeed>=t.approachSpeed)return '轉向內輪速度要低過追蹤速度。';
@@ -149,6 +213,7 @@ function report(text,error=false){
 }
 function renderTab(n){
   tab=n;
+  $('calibrateRow').hidden=n!==2;
   document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
   $('editor').classList.toggle('long',n!==0);
   $('editor').innerHTML=groups[n].map(([k,name,min,max,step])=>`<div class="row">
@@ -164,7 +229,7 @@ function renderTab(n){
   refresh();
 }
 function refresh(){
-  const running=!!live?.running, lock=busy||!connected||running, modified=dirty(), invalid=errorMessage();
+  const running=!!live?.running, cal=live?.cal, lock=busy||!connected||running||!!cal?.active, modified=dirty(), invalid=errorMessage();
   groups[tab].forEach(([k,name,min,max,step,unit])=>{
     const slider=$(k), val=draft[k], text=unit==='cm'?Number((val/10).toFixed(1)):val;
     if(Number(slider.value)!==val)slider.value=val;
@@ -173,22 +238,39 @@ function refresh(){
     $('v'+k).innerHTML=text+(unit?`<small>${unit}</small>`:'');
     slider.disabled=lock;slider.previousElementSibling.disabled=lock||val<=min;slider.nextElementSibling.disabled=lock||val>=max;
   });
-  $('edited').hidden=$('undo').hidden=!modified;
+  each('[data-profile]',(b,i)=>{b.disabled=lock;b.setAttribute('aria-pressed',String(selected===i))});
+  each('[data-drive]',b=>{
+    const active=hold?.dir===Number(b.dataset.drive);
+    b.classList.toggle('held',active);b.disabled=!active&&(!canDrive()||!!hold);
+  });
+  $('calibrate').disabled=lock||live.locked||live.stale||!live.motorOK||live.mm.slice(3).some(v=>v<=0);
+  $('applyCal').hidden=!cal?.suggested||draft.edgeMm===cal?.suggested;
+  $('applyCal').disabled=lock||live.stale;
+  $('calValue').textContent=cal?.active?`${cal.samples} / ${cal.required}`:cal?.error===1?'地面讀數無效':cal?.error===2?'車身不穩或傾斜':cal?.suggested?`建議 ${(cal.suggested/10).toFixed(1)} cm`:'';
+  $('undo').hidden=!modified;
   $('reset').disabled=$('undo').disabled=lock;
+  $('save').hidden=view!=='tune';
   $('save').disabled=lock||!modified||!!invalid||!live?.storage;
   $('pair').disabled=lock||!!invalid;
+  $('run').hidden=view==='control'&&(!running||!!live.manual);
   $('run').classList.toggle('stop',running);
   $('run').innerHTML=running?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>立即停車':demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>模擬測試':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試';
-  $('run').disabled=!running&&(lock||modified||!live?.ready||!!live?.locked||!!live?.stale);
+  $('run').disabled=!running&&(!canDrive()||live.mm.slice(0,3).every(fault));
   const msg=$('message');msg.className='';
   if(!connected){msg.textContent=initial?'正在連接車輛…':'已斷線，請檢查 SUMO 連線。';msg.className='error'}
-  else if(notice){msg.textContent=notice;msg.className=noticeError?'error':'good'}
+  else if(live.stale){msg.textContent='車輛讀數未更新。';msg.className='error'}
   else if(live.locked){msg.textContent='串口已鎖定停車，重啟 ESP32 先可測試。';msg.className='error'}
+  else if(live.manual){msg.textContent=demo?'手動模擬中，未連接實車。':'手動行駛中，放手即停。'}
   else if(running){msg.textContent=demo?'模擬測試中，未連接實車。':'測試中，離開頁面或失聯 1 秒會停車。'}
+  else if(cal.active)msg.textContent='地面校準中，請保持車身靜止。';
+  else if(notice){msg.textContent=notice;msg.className=noticeError?'error':'good'}
   else if(invalid){msg.textContent=invalid;msg.className='error'}
   else if(!live.storage){msg.textContent='ESP32 未能開啟設定記憶體。';msg.className='error'}
-  else if(modified)msg.textContent='修改尚未儲存。';
+  else if(modified)msg.textContent=`「${profileNames[selected]}」尚未儲存。`;
+  else if(!live.motorOK){msg.textContent='摩打板未回應，請檢查供電。';msg.className='error'}
   else if(!live.ready)msg.textContent='等候兩隻對地感應器確認地面。';
+  else if(view==='control')msg.textContent=demo?'模擬控制，未連接實車。':'手動待命，車尾沒有防跌感應器。';
+  else if(live.mm.slice(0,3).every(fault))msg.textContent='前方感應器未就緒。';
   else msg.textContent=demo?'模擬數據，未連接實車。':'兩側地面正常，可以開始測試。';
 }
 labels.forEach((text,i)=>{
@@ -223,52 +305,129 @@ function plot(){
     ctx.beginPath();ctx.arc(endX,endY,2.6,0,2*Math.PI);ctx.fillStyle=hit?'#ff7b3b':'#aeb5ba';ctx.fill();
   }
 }
+const series=[];
+function sampleGraph(){
+  const now=performance.now();
+  if(!series.length||now-series.at(-1).at>=75)series.push({at:now,mm:connected&&!live.stale?[...live.mm]:[]});
+  while(series.length&&now-series[0].at>10000)series.shift();
+}
+function graph(id,channels,limit){
+  const canvas=$(id),w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const c=canvas.getContext('2d'),now=performance.now(),x0=31,x1=w-6,y0=10,y1=h-20;
+  const step=limit?20:100,top=Math.ceil(Math.max(limit?limit+5:stored.targetMm,...series.flatMap(p=>channels.map(i=>p.mm[i]||0)))/step)*step;
+  const x=at=>x1-(now-at)*(x1-x0)/10000,y=v=>y1-v*(y1-y0)/top;
+  c.scale(scale,scale);c.font='11px Arial';c.fillStyle='#6a7078';c.textAlign='right';c.textBaseline='middle';
+  for(let n=0;n<=2;n++){
+    const value=n*top/2,b=y(value);
+    c.fillText(value/10,x0-6,b);c.fillStyle='#e4e6e9';c.fillRect(x0,b,x1-x0,1);c.fillStyle='#6a7078';
+  }
+  c.fillText('0 s',x1,h-6);c.textAlign='left';c.fillText('−10 s',x0,h-6);c.textAlign='center';c.fillText('−5 s',(x1+x0)/2,h-6);
+  if(limit){c.setLineDash([5,4]);c.strokeStyle='#c62828';c.beginPath();c.moveTo(x0,y(limit));c.lineTo(x1,y(limit));c.stroke();c.setLineDash([])}
+  for(const i of channels){
+    let end=null;
+    c.beginPath();c.strokeStyle=c.fillStyle=['#087cba','#e65312','#108165','#087cba','#108165'][i];c.lineWidth=2;
+    for(const p of series){
+      const v=p.mm[i];if(!(v>0)){end=null;continue}
+      if(end&&p.at-end.at<550)c.lineTo(x(p.at),y(v));else c.moveTo(x(p.at),y(v));
+      end=p;
+    }
+    c.stroke();if(end){c.beginPath();c.arc(x(end.at),y(end.mm[i]),3,0,Math.PI*2);c.fill()}
+  }
+}
+function charts(){
+  if(view!=='charts')return;
+  graph('frontGraph',[0,1,2],0);graph('floorGraph',[3,4],stored.edgeMm);
+}
+function diagnostics(valid){
+  const errors=[];
+  if(valid){
+    if(!live.motorOK)errors.push('摩打板未回應');
+    live.mm.forEach((v,i)=>{
+      if(fault(v))errors.push(labels[i]+({'-4':'未接','-2':'異常','-1':'失聯'})[v]);
+      else if(i>2&&(v===-3||v>=stored.edgeMm))errors.push(labels[i]+(v===-3?'無反射':'到達警戒線'));
+    });
+    if(live.batteryEnabled&&live.batteryMv<=0)errors.push('電壓讀取失敗');
+    else if(live.lowMv>0&&live.batteryMv>0&&live.batteryMv<=live.lowMv)errors.push('電池電壓偏低');
+  }
+  $('warning').hidden=!errors.length;
+  if($('warning').textContent!==errors.join(' · '))$('warning').textContent=errors.join(' · ');
+  ['rpmL','rpmR'].forEach((k,i)=>$(k).textContent=valid&&live.encoderOK?live.rpm[i]:'--');
+  $('volt').textContent=!valid?'--':!live.batteryEnabled?'未接入':live.batteryMv>0?(live.batteryMv/1000).toFixed(2)+' V':'異常';
+  $('meterNote').textContent=!valid?'數據中斷':demo?'模擬數據':live.encoderOK?`編碼器 · ${live.counts} 脈衝／圈`:'編碼器未有讀數';
+  charts();
+}
 function paint(){
   const link=$('link');link.className='link'+(demo?' demo':connected?'':' lost');
   link.innerHTML=demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>模擬預覽':connected?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg>已連線':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>未連線';
   const valid=connected&&!live.stale;
+  const aimed=valid&&live.running?({APPROACH:1,PUSH:1,TRACK_LEFT:0,TRACK_RIGHT:2})[live.action]:null;
   labels.forEach((_,i)=>{
     const node=$('s'+i),v=valid?live.mm[i]:-1,ground=i>=3;
     const hit=!ground&&v>0&&v<=stored.targetMm,edge=ground&&(v===-3||v>=stored.edgeMm);
     node.classList.toggle('hit',hit);node.classList.toggle('warn',ground&&(v<=0||edge));
+    node.classList.toggle('aim',hit&&aimed===i);
     const val=node.querySelector('strong');
     val.className=v>0?'':v===-3&&!ground?'far':'bad';
     val.innerHTML=v>0?`${(v/10).toFixed(1)}<small>cm</small>`:({'-1':'--','-2':'異常','-3':ground?'無反射':'無目標','-4':'未接'})[v];
-    node.querySelector('em').textContent=ground?(edge?'場邊':v>0?'正常':'待檢查'):valid&&live.gaps[i]?live.gaps[i]+' ms':'-- ms';
+    node.querySelector('em').textContent=ground?(edge?'場邊':v>0?'正常':'待檢查'):hit&&aimed===i?'已鎖定':valid&&live.gaps[i]?live.gaps[i]+' ms':'-- ms';
   });
   $('action').textContent=valid?(live.locked?'串口鎖定':actions[live.action]||'已停車'):'未有數據';
   $('action').classList.toggle('on',valid&&!!live.running);
   ['left','right'].forEach((id,i)=>$(id).textContent=valid?live.wheels[i]:'--');
-  plot();refresh();
+  sampleGraph();diagnostics(valid);plot();refresh();
 }
-let mock={epoch:1,running:0,locked:0,ready:1,stale:0,storage:1,mm:[246,83,352,40,41],gaps:[12,11,13],wheels:[0,0],action:'STOP',tune:{...defaults}};
+const idleCal=()=>({active:0,samples:0,required:24,suggested:0,error:0});
+const mock={epoch:1,running:0,locked:0,ready:1,stale:0,storage:1,mm:[246,83,352,40,41],gaps:[12,11,13],wheels:[0,0],action:'STOP',
+  manual:0,motorOK:1,encoderOK:1,rpm:[0,0],batteryEnabled:0,batteryMv:0,lowMv:0,cal:idleCal(),profile:1,profiles:presets.map(t=>({...t}))};
 function readProfile(text){
   if(!text)return null;
   const data=new URLSearchParams(text),t={};
   for(const [k,,min,max,step] of options){
-    const v=Number(data.get(k));
+    const v=k==='lockMs'&&!data.has(k)?defaults.lockMs:Number(data.get(k));
     if(!Number.isInteger(v)||v<min||v>max||(v-min)%step)return null;
     t[k]=v;
   }
   return errorMessage(t)?null:t;
 }
-const profileKey='sumo-panel-v1';
-if(demo){try{mock.tune=readProfile(localStorage.getItem(profileKey))||mock.tune}catch{}}
-let incoming=!demo&&location.hash.startsWith('#tune=')?readProfile(location.hash.slice(6)):null;
-let phoneSaved=true;
+const profileKey='sumo-panel-v2';
+if(demo){try{
+  mock.profiles[1]=readProfile(localStorage.getItem('sumo-panel-v1'))||mock.profiles[1];
+  const saved=JSON.parse(localStorage.getItem(profileKey));
+  if(saved?.profiles?.length===3&&[0,1,2].includes(saved.profile)){
+    mock.profiles=saved.profiles.map((text,i)=>readProfile(text)||mock.profiles[i]);mock.profile=saved.profile;
+  }
+}catch{}}
+const fragment=location.hash.slice(6),incomingSlot=Number(new URLSearchParams(fragment).get('profile')??1);
+let incoming=!demo&&location.hash.startsWith('#tune=')&&[0,1,2].includes(incomingSlot)?readProfile(fragment):null;
+let phoneSaved=true,simStart=0,calStart=0;
 function simulate(route,data){
+  const now=performance.now();
   if(route==='config'){
-    mock.tune={...draft};mock.epoch++;
-    try{localStorage.setItem(profileKey,new URLSearchParams(draft).toString());phoneSaved=true}catch{phoneSaved=false}
+    mock.profile=selected;mock.profiles[selected]={...draft};mock.epoch++;mock.cal=idleCal();
+    try{localStorage.setItem(profileKey,JSON.stringify({profile:selected,profiles:mock.profiles.map(t=>new URLSearchParams(t).toString())}));phoneSaved=true}catch{phoneSaved=false}
   }
-  if(route==='start'||route==='stop'){
-    mock.running=Number(route==='start');mock.ready=1-mock.running;mock.epoch++;
-    const t=mock.tune;
-    mock.action=!mock.running?'STOP':t.targetMm<83?'SEARCH_RIGHT':t.pushRangeMm>=83?'PUSH':'APPROACH';
-    const v=mock.action==='PUSH'?t.pushSpeed:t.approachSpeed;
-    mock.wheels=!mock.running?[0,0]:t.targetMm<83?[t.searchSpeed,-t.searchSpeed]:[v,v];
+  if(route==='calibrate'){mock.epoch++;mock.cal={...idleCal(),active:1};calStart=now}
+  if(mock.cal.active){
+    mock.cal.samples=Math.max(0,Math.min(24,Math.floor((now-calStart-250)/20)));
+    if(mock.cal.samples===24){mock.cal.active=0;mock.cal.suggested=61}
   }
-  return {...mock};
+  if(mock.manual===4&&now-simStart>=600)route='stop';
+  if(['start','stop','manual'].includes(route)){
+    mock.running=Number(route!=='stop');mock.manual=route==='manual'?data.dir:0;mock.epoch++;
+    mock.cal=idleCal();simStart=now;
+  }
+  const t=mock.profiles[mock.profile],d=mock.manual,s=t.searchSpeed,b=t.backSpeed,v=Math.min(12,s);
+  const wave=(period,width)=>Math.round(Math.sin(now/period)*width);
+  mock.mm=[246+wave(840,47),83+wave(500,6),352+wave(760,95),40+wave(340,1),41+wave(280,1)];
+  mock.ready=Number(!mock.running&&!mock.cal.active&&mock.mm[3]<t.edgeMm&&mock.mm[4]<t.edgeMm);
+  mock.action=!mock.running?'STOP':d?['','MAN_FORWARD','MAN_LEFT','MAN_RIGHT','MAN_BACK'][d]:
+    mock.mm[1]>t.targetMm?'SEARCH_RIGHT':mock.mm[1]<=t.pushRangeMm?'PUSH':'APPROACH';
+  const auto=mock.action==='PUSH'?t.pushSpeed:t.approachSpeed;
+  mock.wheels=!mock.running?[0,0]:d?[null,[v,v],[-v,v],[v,-v],[-b,-b]][d]:mock.action==='SEARCH_RIGHT'?[s,-s]:[auto,auto];
+  mock.rpm=mock.wheels.map(w=>w?Math.round(w*1.5)+wave(400,1):0);
+  return {...mock,profiles:mock.profiles.slice(),cal:{...mock.cal}};
 }
 async function api(route,data){
   if(demo)return simulate(route,data);
@@ -279,22 +438,24 @@ async function api(route,data){
     const response=await fetch('/api/'+route,init);
     if(!response.ok)throw Object.assign(new Error('HTTP '+response.status),{code:response.status});
     const s=await response.json();
-    if(!s.tune||s.mm?.length!==5||s.gaps?.length!==3||s.wheels?.length!==2||!Number.isInteger(s.epoch))throw Error('bad status');
+    if(!s.cal||s.profiles?.length!==3||![0,1,2].includes(s.profile)||s.mm?.length!==5||s.gaps?.length!==3||s.rpm?.length!==2||s.wheels?.length!==2||!Number.isInteger(s.epoch))throw Error('bad status');
     return s;
   }finally{clearTimeout(timer)}
 }
 function receive(s,replace=false){
-  if(initial||replace||!dirty())draft={...s.tune};
-  live=s;stored={...s.tune};connected=true;initial=false;
+  if(initial||replace||!dirty()){selected=s.profile;draft={...s.profiles[selected]}}
+  live=s;stored={...s.profiles[s.profile]};connected=true;initial=false;
   if(!s.running||owned!==s.epoch)owned=null;
+  if(hold&&(!s.manual||owned===null))hold=null;
   if(incoming&&!s.running){
-    draft=incoming;incoming=null;
+    draft=incoming;selected=incomingSlot;incoming=null;
     history.replaceState(null,'',location.pathname);
     report(dirty()?'已帶入手機參數，尚未寫入實車。':'手機與實車設定一致。');
   }
   paint();
 }
 function failed(e){
+  hold=null;owned=null;
   if(e.code){report(({409:'車輛狀態已變更，請重新確認。',422:'設定超出範圍。',500:'未能儲存到 ESP32。'})[e.code]||'指令未能執行。',true);return}
   initial=false;connected=false;owned=null;paint();
 }
@@ -302,19 +463,19 @@ async function poll(){
   if(fetching||busy||document.hidden)return;
   const id=requestId;fetching=true;
   try{
-    const s=await (owned===null?api('state'):api('pulse',{epoch:owned}));
+    const s=await (owned===null?api('state'):api('pulse',{epoch:owned,dir:hold?.dir||0}));
     if(id===requestId)receive(s);
   }catch(e){if(id===requestId){owned=null;failed(e)}}
   finally{fetching=false}
 }
-async function issue(route){
+async function issue(route,extra={}){
   const id=++requestId;
+  if(route==='stop'){owned=null;hold=null}
   busy=true;notice='';refresh();
-  if(route==='stop')owned=null;
   try{
-    const s=await api(route,{epoch:live.epoch,...(route==='config'?draft:{})});
+    const s=await api(route,{epoch:live.epoch,...(route==='config'?{...draft,profile:selected}:extra)});
     if(id!==requestId)return;
-    if(route==='start'&&s.running)owned=s.epoch;
+    if((route==='start'||route==='manual')&&s.running)owned=s.epoch;
     receive(s,route==='config');
     if(route==='config')report(demo?(phoneSaved?'已儲存到此瀏覽器。':'只保留至關閉頁面。'):'已儲存到 ESP32。');
   }catch(e){if(id===requestId)failed(e)}
@@ -322,7 +483,7 @@ async function issue(route){
 }
 function leave(){
   if(!busy&&owned===null)return;
-  ++requestId;owned=null;busy=false;
+  ++requestId;owned=null;hold=null;busy=false;
   if(demo){receive(simulate('stop'));return}
   if(!navigator.sendBeacon?.('/api/stop',''))fetch('/api/stop',{method:'POST',keepalive:true}).catch(()=>{});
   connected=false;paint();
@@ -334,14 +495,14 @@ function ask(title,detail,fn){
 }
 $('cancel').onclick=()=>$('confirm').close();
 $('pair').onclick=()=>{
-  const changed=dirty()||options.some(([k])=>draft[k]!==defaults[k]);
+  const changed=selected!==1||dirty()||changedValues(draft,defaults);
   ask('連接實車','請先將 iPhone 連上 SUMO Wi-Fi。'+(changed?'手機參數會帶入實車頁面，確認儲存先會生效。':'將會開啟車上嘅調校頁面。'),()=>{
-    location.assign('http://192.168.4.1/'+(changed?'#tune='+new URLSearchParams(draft).toString():''));
+    location.assign('http://192.168.4.1/'+(changed?'#tune='+new URLSearchParams({...draft,profile:selected}).toString():''));
   });
 };
 $('save').onclick=()=>issue('config');
-$('undo').onclick=()=>{draft={...stored};notice='';refresh()};
-$('reset').onclick=()=>ask('還原預設值？','全部十項參數會回復預設值，儲存後先會生效。',()=>{draft={...defaults};notice='';refresh()});
+$('undo').onclick=()=>{selected=live.profile;draft={...stored};notice='';refresh()};
+$('reset').onclick=()=>ask('還原預設值？',`「${profileNames[selected]}」會回復預設值，儲存後先會生效。`,()=>{draft={...presets[selected]};notice='';refresh()});
 $('run').onclick=()=>{
   if(live?.running){issue('stop');return}
   const epoch=live.epoch;
@@ -350,11 +511,66 @@ $('run').onclick=()=>{
     issue('start');
   });
 };
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>renderTab(i));
+each('nav button',(b,i)=>b.onclick=()=>renderTab(i));
+each('[data-profile]',(b,i)=>b.onclick=()=>{
+  if(selected===i)return;
+  const change=()=>{selected=i;draft={...live.profiles[i]};notice='';refresh()};
+  if(changedValues(draft,live.profiles[selected]))ask('切換設定組別？','目前未儲存嘅修改會被取消。',change);
+  else change();
+});
+$('calibrate').onclick=()=>{
+  const epoch=live.epoch;
+  ask(demo?'模擬校準地面？':'校準地面？',demo?'校準會使用模擬數據。':'請將車放穩喺場地中央，兩隻感應器向下。校準後會顯示建議警戒距離。',()=>{
+    if(epoch===live.epoch&&!$('calibrate').disabled&&!document.hidden)issue('calibrate');
+  });
+};
+$('applyCal').onclick=()=>{
+  const value=live.cal.suggested;
+  if(value>=40&&value<=100){draft.edgeMm=value;notice='';refresh()}
+};
+function release(){if(hold)issue('stop')}
+each('[data-view]',b=>b.onclick=()=>{
+  release();view=b.dataset.view;document.body.classList.toggle('driving',view==='control');
+  each('[data-view]',other=>{
+    const active=other.dataset.view===view;
+    other.setAttribute('aria-pressed',String(active));$(other.dataset.view).hidden=!active;
+  });
+  $('meters').hidden=view==='tune';
+  refresh();charts();plot();
+});
+function press(button,token){
+  if(document.hidden||view!=='control'||!canDrive()||hold)return false;
+  hold={token,dir:Number(button.dataset.drive)};
+  issue('manual',{dir:hold.dir});return true;
+}
+each('[data-drive]',b=>{
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.preventDefault();b.setPointerCapture(e.pointerId);press(b,e.pointerId);
+  };
+  b.onpointermove=e=>{
+    if(hold?.token!==e.pointerId)return;
+    const r=b.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)release();
+  };
+  b.onkeydown=e=>{
+    if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)press(b,e.code)}
+  };
+  b.onblur=()=>{if(typeof hold?.token==='string')release()};
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
+  if(hold?.token===e.pointerId)release();
+},true);
+window.addEventListener('keyup',e=>{if(hold?.token===e.code)release()});
+window.addEventListener('blur',release);
+$('brake').onclick=()=>{if(live)issue('stop')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){$('confirm').close?.();leave()}else poll()});
-window.addEventListener('pagehide',leave);window.addEventListener('resize',plot);
+window.addEventListener('pagehide',leave);window.addEventListener('resize',()=>{plot();charts()});
 $('robot').onload=plot;
-renderTab(0);poll();if(!demo)setInterval(poll,200);
+renderTab(0);poll();
+let tick=0;
+setInterval(()=>{if(hold||++tick%2===0)poll()},100);
 </script>
 </body>
 <!--
