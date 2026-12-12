@@ -257,7 +257,7 @@ function refresh(){
   $('run').innerHTML=running?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>立即停車':demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>模擬測試':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試';
   $('run').disabled=!running&&(!canDrive()||live.mm.slice(0,3).every(fault));
   const msg=$('message');msg.className='';
-  if(!connected){msg.textContent=initial?'正在連接車輛…':'已斷線，請檢查 SUMO 連線。';msg.className='error'}
+  if(!connected){msg.textContent=initial?'正在連接車輛…':'已斷線，請檢查 tai Wi-Fi 連線。';msg.className='error'}
   else if(live.stale){msg.textContent='車輛讀數未更新。';msg.className='error'}
   else if(live.locked){msg.textContent='串口已鎖定停車，重啟 ESP32 先可測試。';msg.className='error'}
   else if(live.manual){msg.textContent=demo?'手動模擬中，未連接實車。':'手動行駛中，放手即停。'}
@@ -496,7 +496,7 @@ function ask(title,detail,fn){
 $('cancel').onclick=()=>$('confirm').close();
 $('pair').onclick=()=>{
   const changed=selected!==1||dirty()||changedValues(draft,defaults);
-  ask('連接實車','請先將 iPhone 連上 SUMO Wi-Fi。'+(changed?'手機參數會帶入實車頁面，確認儲存先會生效。':'將會開啟車上嘅調校頁面。'),()=>{
+  ask('連接實車','請先喺 iPhone 設定連上 tai Wi-Fi，再返嚟按確認。'+(changed?'手機參數會帶入實車頁面，確認儲存先會生效。':'將會開啟車上嘅調校頁面。'),()=>{
     location.assign('http://192.168.4.1/'+(changed?'#tune='+new URLSearchParams({...draft,profile:selected}).toString():''));
   });
 };
