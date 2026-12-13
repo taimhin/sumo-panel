@@ -111,6 +111,9 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 .meters b{display:block;font-size:20px;line-height:1.6;color:var(--ink);white-space:nowrap}.meters #volt{font-size:17px;line-height:32px}
 .graphTitle{justify-content:space-between;font-size:14px;margin:14px 0 7px}.legend{gap:12px;font-size:12px;color:var(--sub)}.legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;background:var(--c);margin-right:4px}
 #charts canvas{display:block;width:100%;height:clamp(108px,17vh,175px)}#meterNote{font-size:12px;color:var(--sub);margin:6px 0 10px}
+.edge-summary{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.edge-summary dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0 0}
+.edge-summary dd{margin:0}
 .yellow-sensors{width:100%;max-width:680px;padding:7px var(--pad) 10px;font-size:12px;color:#e2e2e2}
 .yellow-title{margin:0 0 5px;font-size:12px;color:#ffdf92}
 .yellow-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
@@ -189,6 +192,12 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
       <canvas id="frontGraph" aria-label="前方三隻感應器最近十秒距離"></canvas>
       <div class="graphTitle"><b>離地距離 · cm</b><div class="legend"><span><i style="--c:#087cba"></i>左</span><span><i style="--c:#108165"></i>右</span><span><i style="--c:#c62828"></i>警戒</span></div></div>
       <canvas id="floorGraph" aria-label="兩隻對地感應器最近十秒距離"></canvas><p id="meterNote"></p>
+      <section class="edge-summary" aria-labelledby="edgeTitle">
+        <b id="edgeTitle">最近一次避邊</b>
+        <dl><dt>先觸發</dt><dd id="edgeSide">—</dd>
+          <dt>左／右離地距離</dt><dd id="edgeReading">—</dd>
+          <dt>由讀數到摩打板確認</dt><dd id="edgeLatency">—</dd></dl>
+      </section>
       <label class="scenario" id="scenarioRow" hidden>模擬情境
         <select id="scenario">
           <option value="front">正面見到對手</option>
@@ -238,7 +247,7 @@ Object.assign(actions,{RELOCK_LEFT:'向左搵返',RELOCK_RIGHT:'向右搵返',WA
 let view='tune',selected=1,hold=null;
 const changedValues=(a,b)=>options.some(([k])=>a[k]!==b[k]);
 const dirty=()=>selected!==(live?.profile??1)||changedValues(draft,stored);
-const fault=v=>v===-1||v===-2||v===-4;
+const fault=v=>v===-1||v===-2||v===-4||v===-5;
 const canDrive=()=>connected&&live.ready&&!live.competition&&!live.running&&!live.locked&&!live.stale&&live.motorOK&&!busy&&!dirty()&&!live.cal.active;
 const modeName=competition=>competition?'比賽模式':'手機調校模式';
 const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
@@ -395,7 +404,7 @@ function diagnostics(valid){
   if(valid){
     if(!live.motorOK)errors.push('摩打板未回應');
     live.mm.forEach((v,i)=>{
-      if(fault(v))errors.push(labels[i]+({'-4':'未接','-2':'異常','-1':'失聯'})[v]);
+      if(fault(v))errors.push(labels[i]+({'-5':'I²C 通訊失敗','-4':'未接','-2':'異常','-1':'失聯'})[v]);
       else if(i>2&&(v===-3||v>=stored.edgeMm))errors.push(labels[i]+(v===-3?'無反射':'到達警戒線'));
     });
     if(live.batteryEnabled&&live.batteryMv<=0)errors.push('電壓讀取失敗');
@@ -406,6 +415,11 @@ function diagnostics(valid){
   ['rpmL','rpmR'].forEach((k,i)=>$(k).textContent=valid&&live.encoderOK?live.rpm[i]:'--');
   $('volt').textContent=!valid?'--':!live.batteryEnabled?'未接入':live.batteryMv>0?(live.batteryMv/1000).toFixed(2)+' V':'異常';
   $('meterNote').textContent=!valid?'數據中斷':demo?'模擬數據':live.encoderOK?`編碼器 · ${live.counts} 脈衝／圈`:'編碼器未有讀數';
+  const edge=valid&&live.edge?.side?live.edge:null;
+  const floorLabel=mm=>mm===-3?'無反射':(mm/10).toFixed(1)+' cm';
+  $('edgeSide').textContent=edge?['','左前','右前','同時'][edge.side]:'—';
+  $('edgeReading').textContent=edge?edge.mm.map(floorLabel).join(' ／ '):'—';
+  $('edgeLatency').textContent=!edge?'—':edge.failed?'未收到確認':edge.ackUs<0?'等候確認':(edge.ackUs/1000).toFixed(2)+' ms';
   charts();
 }
 function paint(){
@@ -420,7 +434,7 @@ function paint(){
     node.classList.toggle('aim',hit&&aimed===i);
     const val=node.querySelector('strong');
     val.className=v>0?'':v===-3&&!ground?'far':'bad';
-    val.innerHTML=v>0?`${(v/10).toFixed(1)}<small>cm</small>`:({'-1':'--','-2':'異常','-3':ground?'無反射':'無目標','-4':'未接'})[v];
+    val.innerHTML=v>0?`${(v/10).toFixed(1)}<small>cm</small>`:({'-1':'--','-2':'異常','-3':ground?'無反射':'無目標','-4':'未接','-5':'通訊錯誤'})[v];
     node.querySelector('em').textContent=ground?(edge?'場邊':v>0?'正常':'待檢查'):hit&&aimed===i?'已鎖定':valid&&live.gaps[i]?live.gaps[i]+' ms':'-- ms';
   });
   $('action').textContent=valid?(live.locked?'串口鎖定':actions[live.action]||'已停車'):'未有數據';
@@ -437,7 +451,7 @@ function paint(){
 }
 const idleCal=()=>({active:0,samples:0,required:24,suggested:0,error:0});
 const mock={epoch:1,running:0,locked:0,ready:1,stale:0,storage:1,mm:[246,83,352,40,41],gaps:[12,11,13],yellowMask:0,wheels:[0,0],action:'STOP',
-  manual:0,motorOK:1,encoderOK:1,rpm:[0,0],batteryEnabled:0,batteryMv:0,lowMv:0,cal:idleCal(),profile:1,profiles:presets.map(t=>({...t}))};
+  manual:0,motorOK:1,encoderOK:1,rpm:[0,0],batteryEnabled:0,batteryMv:0,lowMv:0,cal:idleCal(),edge:null,profile:1,profiles:presets.map(t=>({...t}))};
 function readProfile(text){
   if(!text)return null;
   const data=new URLSearchParams(text),t={};
@@ -489,6 +503,7 @@ function simulate(route,data){
   // Preview the edge command while running, without requiring the user to arm on an edge.
   const edgeActive=edge&&mock.running;
   const floor=edgeActive?[t.edgeMm+12,41]:[40+wave(340,1),41+wave(280,1)];
+  if(edgeActive&&!d&&mock.action!=='BACK')mock.edge={side:1,mm:[...floor],ackUs:1700,failed:0};
   mock.mm=[...front,...floor];
   const floorClear=floor.every(mm=>mm>0&&mm<t.edgeMm);
   mock.ready=Number(!mock.running&&!mock.cal.active&&floorClear);
