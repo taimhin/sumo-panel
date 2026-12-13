@@ -111,6 +111,11 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 .meters b{display:block;font-size:20px;line-height:1.6;color:var(--ink);white-space:nowrap}.meters #volt{font-size:17px;line-height:32px}
 .graphTitle{justify-content:space-between;font-size:14px;margin:14px 0 7px}.legend{gap:12px;font-size:12px;color:var(--sub)}.legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;background:var(--c);margin-right:4px}
 #charts canvas{display:block;width:100%;height:clamp(108px,17vh,175px)}#meterNote{font-size:12px;color:var(--sub);margin:6px 0 10px}
+.yellow-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.yellow-status span{padding:6px 8px;background:#f0f1f3;border-radius:4px;font-size:12px}
+.yellow-status .hit{background:#ffdf92;color:#332200}
+.scenario{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600}
+.scenario select{flex:1;min-width:0;min-height:38px;font:inherit;font-size:16px;padding:3px 8px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:335px;margin:16px auto;grid-template-areas:'. f .' 'l s r' '. b .'}
 .pad button{background:#eef0f2;min-height:60px;border-radius:8px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad button svg{width:30px;height:30px;pointer-events:none}.pad button.held{background:var(--accent);color:#141414}
@@ -164,6 +169,25 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
       <canvas id="frontGraph" aria-label="前方三隻感應器最近十秒距離"></canvas>
       <div class="graphTitle"><b>離地距離 · cm</b><div class="legend"><span><i style="--c:#087cba"></i>左</span><span><i style="--c:#108165"></i>右</span><span><i style="--c:#c62828"></i>警戒</span></div></div>
       <canvas id="floorGraph" aria-label="兩隻對地感應器最近十秒距離"></canvas><p id="meterNote"></p>
+      <section id="yellowSensors" aria-label="黃色感應器" hidden>
+        <div class="graphTitle"><b>黃色感應器 · 4 隻</b></div>
+        <div class="yellow-status">
+          <span>左側 D33 <b></b></span><span>右側 D26 <b></b></span>
+          <span>左後 D14 <b></b></span><span>右後 D13 <b></b></span>
+        </div>
+      </section>
+      <label class="scenario" id="scenarioRow" hidden>模擬情境
+        <select id="scenario">
+          <option value="front">正面見到對手</option>
+          <option value="clear">前方冇目標</option>
+          <option value="offline">三隻車頭 ToF 冇讀數</option>
+          <option value="yellowLeft">左側 D33 偵測到</option>
+          <option value="yellowRight">右側 D26 偵測到</option>
+          <option value="yellowRearLeft">左後 D14 偵測到</option>
+          <option value="yellowRearRight">右後 D13 偵測到</option>
+          <option value="edge">見到對手同時遇到場邊</option>
+        </select>
+      </label>
     </div>
     <div id="control" hidden>
       <div class="graphTitle"><b id="handTitle">按住行駛</b><small>前方防跌 · 後退上限 0.6 秒</small></div>
@@ -178,6 +202,7 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 'use strict';
 const $=id=>document.getElementById(id), demo=location.hostname!=='192.168.4.1';
 $('pair').hidden=$('sim').hidden=!demo;$('link').hidden=demo;
+$('scenarioRow').hidden=!demo;
 const options=[
   ['targetMm','對手偵測距離',50,1000,10,'cm'],['pushRangeMm','正面加速距離',20,500,10,'cm'],
   ['searchSpeed','原地轉圈速度',4,20,1,''],['approachSpeed','追蹤速度',8,30,1,''],
@@ -193,6 +218,8 @@ const presets=[{...defaults,searchSpeed:7,approachSpeed:14,pushSpeed:18,insideSp
 const profileNames=['保守','平衡','進取'];
 const labels=['左前方','正前方','右前方','左前地面','右前地面'];
 const actions={STOP:'已停車',WAIT_GROUND:'等候地面',CONFIRM_GROUND:'確認地面',BACK:'避邊後退',BACK_LIMIT:'後退已達上限',TURN_LEFT:'避邊左轉',TURN_RIGHT:'避邊右轉',SEARCH_LEFT:'向左搜尋',SEARCH_RIGHT:'向右搜尋',PUSH:'正面推進',APPROACH:'向前追蹤',TRACK_LEFT:'向左追蹤',TRACK_RIGHT:'向右追蹤'};
+actions.YELLOW_LEFT='黃色偵測 · 左轉';
+actions.YELLOW_RIGHT='黃色偵測 · 右轉';
 let draft={...defaults}, stored={...defaults}, live=null, tab=0, busy=false, connected=false, notice='',noticeError=false, owned=null, requestId=0, fetching=false, initial=true, msgTimer;
 Object.assign(actions,{RELOCK_LEFT:'向左搵返',RELOCK_RIGHT:'向右搵返',WAIT_FRONT:'前方失聯',MAN_FORWARD:'手動前進',MAN_LEFT:'手動左轉',MAN_RIGHT:'手動右轉',MAN_BACK:'手動後退'});
 let view='tune',selected=1,hold=null;
@@ -255,7 +282,7 @@ function refresh(){
   $('run').hidden=view==='control'&&(!running||!!live.manual);
   $('run').classList.toggle('stop',running);
   $('run').innerHTML=running?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>立即停車':demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>模擬測試':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試';
-  $('run').disabled=!running&&(!canDrive()||live.mm.slice(0,3).every(fault));
+  $('run').disabled=!running&&!canDrive();
   const msg=$('message');msg.className='';
   if(!connected){msg.textContent=initial?'正在連接車輛…':'已斷線，請檢查 tai Wi-Fi 連線。';msg.className='error'}
   else if(live.stale){msg.textContent='車輛讀數未更新。';msg.className='error'}
@@ -270,7 +297,7 @@ function refresh(){
   else if(!live.motorOK){msg.textContent='摩打板未回應，請檢查供電。';msg.className='error'}
   else if(!live.ready)msg.textContent='等候兩隻對地感應器確認地面。';
   else if(view==='control')msg.textContent=demo?'模擬控制，未連接實車。':'手動待命，車尾沒有防跌感應器。';
-  else if(live.mm.slice(0,3).every(fault))msg.textContent='前方感應器未就緒。';
+  else if(live.mm.slice(0,3).every(fault))msg.textContent='車頭 ToF 冇讀數。開始測試後可原地搜尋。';
   else msg.textContent=demo?'模擬數據，未連接實車。':'兩側地面正常，可以開始測試。';
 }
 labels.forEach((text,i)=>{
@@ -376,10 +403,17 @@ function paint(){
   $('action').textContent=valid?(live.locked?'串口鎖定':actions[live.action]||'已停車'):'未有數據';
   $('action').classList.toggle('on',valid&&!!live.running);
   ['left','right'].forEach((id,i)=>$(id).textContent=valid?live.wheels[i]:'--');
+  const yellowMask=live?.yellowMask;
+  $('yellowSensors').hidden=!Number.isInteger(yellowMask);
+  $('yellowSensors').querySelectorAll('.yellow-status span').forEach((node,i)=>{
+    const hit=valid&&!!(yellowMask&(1<<i));
+    node.classList.toggle('hit',hit);
+    node.querySelector('b').textContent=valid?(hit?'偵測到':'未觸發'):'--';
+  });
   sampleGraph();diagnostics(valid);plot();refresh();
 }
 const idleCal=()=>({active:0,samples:0,required:24,suggested:0,error:0});
-const mock={epoch:1,running:0,locked:0,ready:1,stale:0,storage:1,mm:[246,83,352,40,41],gaps:[12,11,13],wheels:[0,0],action:'STOP',
+const mock={epoch:1,running:0,locked:0,ready:1,stale:0,storage:1,mm:[246,83,352,40,41],gaps:[12,11,13],yellowMask:0,wheels:[0,0],action:'STOP',
   manual:0,motorOK:1,encoderOK:1,rpm:[0,0],batteryEnabled:0,batteryMv:0,lowMv:0,cal:idleCal(),profile:1,profiles:presets.map(t=>({...t}))};
 function readProfile(text){
   if(!text)return null;
@@ -401,7 +435,12 @@ if(demo){try{
 }catch{}}
 const fragment=location.hash.slice(6),incomingSlot=Number(new URLSearchParams(fragment).get('profile')??1);
 let incoming=!demo&&location.hash.startsWith('#tune=')&&[0,1,2].includes(incomingSlot)?readProfile(fragment):null;
-let phoneSaved=true,simStart=0,calStart=0;
+let phoneSaved=true,simStart=0,calStart=0,scenarioSince=0;
+const yellowScenarios={yellowLeft:1,yellowRight:2,yellowRearLeft:4,yellowRearRight:8};
+$('scenario').onchange=()=>{
+  scenarioSince=performance.now();
+  receive(simulate('state'));
+};
 function simulate(route,data){
   const now=performance.now();
   if(route==='config'){
@@ -419,13 +458,47 @@ function simulate(route,data){
     mock.cal=idleCal();simStart=now;
   }
   const t=mock.profiles[mock.profile],d=mock.manual,s=t.searchSpeed,b=t.backSpeed,v=Math.min(12,s);
+  const scenario=$('scenario').value;
   const wave=(period,width)=>Math.round(Math.sin(now/period)*width);
-  mock.mm=[246+wave(840,47),83+wave(500,6),352+wave(760,95),40+wave(340,1),41+wave(280,1)];
-  mock.ready=Number(!mock.running&&!mock.cal.active&&mock.mm[3]<t.edgeMm&&mock.mm[4]<t.edgeMm);
-  mock.action=!mock.running?'STOP':d?['','MAN_FORWARD','MAN_LEFT','MAN_RIGHT','MAN_BACK'][d]:
-    mock.mm[1]>t.targetMm?'SEARCH_RIGHT':mock.mm[1]<=t.pushRangeMm?'PUSH':'APPROACH';
-  const auto=mock.action==='PUSH'?t.pushSpeed:t.approachSpeed;
-  mock.wheels=!mock.running?[0,0]:d?[null,[v,v],[-v,v],[v,-v],[-b,-b]][d]:mock.action==='SEARCH_RIGHT'?[s,-s]:[auto,auto];
+  mock.yellowMask=yellowScenarios[scenario]||0;
+  let front=[246+wave(840,47),83+wave(500,6),352+wave(760,95)];
+  if(scenario==='clear')front=[-3,-3,-3];
+  if(scenario==='offline'||mock.yellowMask)front=[-1,-1,-1];
+  mock.gaps=front.map((mm,i)=>mm===-1?0:[12,11,13][i]);
+  const edge=scenario==='edge';
+  // Preview the edge command while running, without requiring the user to arm on an edge.
+  const edgeActive=edge&&mock.running;
+  const floor=edgeActive?[t.edgeMm+12,41]:[40+wave(340,1),41+wave(280,1)];
+  mock.mm=[...front,...floor];
+  const floorClear=floor.every(mm=>mm>0&&mm<t.edgeMm);
+  mock.ready=Number(!mock.running&&!mock.cal.active&&floorClear);
+  let action='STOP',wheels=[0,0];
+  if(mock.running){
+    if(edgeActive){
+      const backing=now-Math.max(scenarioSince,simStart)<2000;
+      action=d?'WAIT_GROUND':backing?'BACK':'BACK_LIMIT';
+      if(!d&&backing)wheels=[-b,-b];
+    }else if(!floorClear){
+      action='WAIT_GROUND';
+    }else if(d){
+      action=['','MAN_FORWARD','MAN_LEFT','MAN_RIGHT','MAN_BACK'][d];
+      wheels=[null,[v,v],[-v,v],[v,-v],[-b,-b]][d];
+    }else if(front[1]>0&&front[1]<=t.targetMm){
+      const close=front[1]<=t.pushRangeMm;
+      action=close?'PUSH':'APPROACH';
+      const speed=close?t.pushSpeed:t.approachSpeed;
+      wheels=[speed,speed];
+    }else if(mock.yellowMask){
+      const left=!!(mock.yellowMask&5);
+      action=left?'YELLOW_LEFT':'YELLOW_RIGHT';
+      wheels=left?[-s,s]:[s,-s];
+    }else{
+      action='SEARCH_RIGHT';
+      wheels=[s,-s];
+    }
+  }
+  mock.action=action;
+  mock.wheels=wheels;
   mock.rpm=mock.wheels.map(w=>w?Math.round(w*1.5)+wave(400,1):0);
   return {...mock,profiles:mock.profiles.slice(),cal:{...mock.cal}};
 }
