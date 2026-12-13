@@ -230,7 +230,7 @@ const presets=[{...defaults,searchSpeed:7,approachSpeed:14,pushSpeed:18,insideSp
   {...defaults,targetMm:250,pushRangeMm:70,searchSpeed:13,approachSpeed:25,pushSpeed:30,turnSpeed:12,lockMs:400}];
 const profileNames=['保守','平衡','進取'];
 const labels=['左前方','正前方','右前方','左前地面','右前地面'];
-const actions={STOP:'已停車',WAIT_GROUND:'等候地面',CONFIRM_GROUND:'確認地面',BACK:'避邊後退',BACK_LIMIT:'後退已達上限',TURN_LEFT:'避邊左轉',TURN_RIGHT:'避邊右轉',SEARCH_LEFT:'向左搜尋',SEARCH_RIGHT:'向右搜尋',PUSH:'正面推進',APPROACH:'向前追蹤',TRACK_LEFT:'向左追蹤',TRACK_RIGHT:'向右追蹤'};
+const actions={STOP:'已停車',WAIT_GROUND:'等候地面',CONFIRM_GROUND:'確認地面',BACK:'避邊後退',TURN_LEFT:'避邊左轉',TURN_RIGHT:'避邊右轉',SEARCH_LEFT:'向左搜尋',SEARCH_RIGHT:'向右搜尋',PUSH:'正面推進',APPROACH:'向前追蹤',TRACK_LEFT:'向左追蹤',TRACK_RIGHT:'向右追蹤'};
 actions.YELLOW_LEFT='黃色偵測 · 左轉';
 actions.YELLOW_RIGHT='黃色偵測 · 右轉';
 let draft={...defaults}, stored={...defaults}, live=null, tab=0, busy=false, connected=false, notice='',noticeError=false, owned=null, requestId=0, fetching=false, initial=true, msgTimer;
@@ -458,12 +458,9 @@ if(demo){try{
 }catch{}}
 const fragment=location.hash.slice(6),incomingSlot=Number(new URLSearchParams(fragment).get('profile')??1);
 let incoming=!demo&&location.hash.startsWith('#tune=')&&[0,1,2].includes(incomingSlot)?readProfile(fragment):null;
-let phoneSaved=true,simStart=0,calStart=0,scenarioSince=0;
+let phoneSaved=true,simStart=0,calStart=0;
 const yellowScenarios={yellowLeft:1,yellowRight:2,yellowRearLeft:4,yellowRearRight:8};
-$('scenario').onchange=()=>{
-  scenarioSince=performance.now();
-  receive(simulate('state'));
-};
+$('scenario').onchange=()=>receive(simulate('state'));
 function simulate(route,data){
   const now=performance.now();
   if(route==='config'){
@@ -498,9 +495,8 @@ function simulate(route,data){
   let action='STOP',wheels=[0,0];
   if(mock.running){
     if(edgeActive){
-      const backing=now-Math.max(scenarioSince,simStart)<2000;
-      action=d?'WAIT_GROUND':backing?'BACK':'BACK_LIMIT';
-      if(!d&&backing)wheels=[-b,-b];
+      action=d?'WAIT_GROUND':'BACK';
+      if(!d)wheels=[-b,-b];
     }else if(!floorClear){
       action='WAIT_GROUND';
     }else if(d){
