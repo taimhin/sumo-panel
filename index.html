@@ -111,9 +111,17 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 .meters b{display:block;font-size:20px;line-height:1.6;color:var(--ink);white-space:nowrap}.meters #volt{font-size:17px;line-height:32px}
 .graphTitle{justify-content:space-between;font-size:14px;margin:14px 0 7px}.legend{gap:12px;font-size:12px;color:var(--sub)}.legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;background:var(--c);margin-right:4px}
 #charts canvas{display:block;width:100%;height:clamp(108px,17vh,175px)}#meterNote{font-size:12px;color:var(--sub);margin:6px 0 10px}
-.yellow-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.yellow-status span{padding:6px 8px;background:#f0f1f3;border-radius:4px;font-size:12px}
-.yellow-status .hit{background:#ffdf92;color:#332200}
+.yellow-sensors{width:100%;max-width:680px;padding:7px var(--pad) 10px;font-size:12px;color:#e2e2e2}
+.yellow-title{margin:0 0 5px;font-size:12px;color:#ffdf92}
+.yellow-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.yellow-status span{padding:4px;border:1px solid #44464b;background:#292a2e;border-radius:4px;text-align:center;white-space:nowrap}
+.yellow-status b{display:block;color:#e2e2e2}
+.yellow-status .hit{border-color:#ffbd38;background:#ffdf92;color:#332200}
+.yellow-status .hit b{color:inherit}
+.boot-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.boot-mode b,.boot-mode small{display:block}
+.boot-mode small{color:var(--sub);font-size:12px}
+.boot-mode button{min-height:42px;flex:none;padding:0 8px;color:#9c3c0f;font-size:13px}
 .scenario{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600}
 .scenario select{flex:1;min-width:0;min-height:38px;font:inherit;font-size:16px;padding:3px 8px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:335px;margin:16px auto;grid-template-areas:'. f .' 'l s r' '. b .'}
@@ -132,6 +140,7 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
 }
 @media(max-height:720px) and (max-width:549px){
   .driving .diagram{height:172px}.driving .robot{max-width:108px;bottom:3%}.driving .sensor{top:4px}.driving .ground{top:57%}
+  .driving .yellow-sensors{display:none}
   .driving .tuning{min-height:0}.driving .bar{position:static}
 }
 @media(max-height:635px) and (max-width:549px){
@@ -152,12 +161,23 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
   <div class="line">
     <div class="wheel">M3 左輪<b id="left">--</b></div><div class="live" id="action">等候連線</div><div class="wheel">M4 右輪<b id="right">--</b></div>
   </div>
+  <section class="yellow-sensors" id="yellowSensors" aria-labelledby="yellowTitle">
+    <h2 class="yellow-title" id="yellowTitle">黃色感應器</h2>
+    <div class="yellow-status">
+      <span>左側 D33 <b>—</b></span><span>右側 D26 <b>—</b></span>
+      <span>左後 D14 <b>—</b></span><span>右後 D13 <b>—</b></span>
+    </div>
+  </section>
 </section>
 <section class="tuning">
   <div class="settings">
     <div class="modes" role="group" aria-label="控制台"><button data-view="tune" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>調校</button><button data-view="charts" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>圖表</button><button data-view="control" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>手動</button></div>
     <div id="warning" role="alert" hidden></div>
     <div id="tune">
+    <div class="boot-mode" id="bootMode" hidden>
+      <div><b id="currentMode"></b><small id="nextMode"></small></div>
+      <button id="changeMode"></button>
+    </div>
     <div class="title"><div class="profiles" role="group" aria-label="設定組別"><button data-profile="0">保守</button><button data-profile="1">平衡</button><button data-profile="2">進取</button></div><div class="tools"><button id="undo" title="取消修改" aria-label="取消修改" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button><button id="reset" title="還原預設值" aria-label="還原預設值"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
     <nav aria-label="調校類別"><button data-tab="0" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>感應器</button><button data-tab="1" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>摩打</button><button data-tab="2" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>防跌</button></nav>
     <div id="calibrateRow" class="calibrate" hidden><button id="calibrate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>校準地面</button><span id="calValue"></span><button id="applyCal" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>採用</button></div>
@@ -169,13 +189,6 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
       <canvas id="frontGraph" aria-label="前方三隻感應器最近十秒距離"></canvas>
       <div class="graphTitle"><b>離地距離 · cm</b><div class="legend"><span><i style="--c:#087cba"></i>左</span><span><i style="--c:#108165"></i>右</span><span><i style="--c:#c62828"></i>警戒</span></div></div>
       <canvas id="floorGraph" aria-label="兩隻對地感應器最近十秒距離"></canvas><p id="meterNote"></p>
-      <section id="yellowSensors" aria-label="黃色感應器" hidden>
-        <div class="graphTitle"><b>黃色感應器 · 4 隻</b></div>
-        <div class="yellow-status">
-          <span>左側 D33 <b></b></span><span>右側 D26 <b></b></span>
-          <span>左後 D14 <b></b></span><span>右後 D13 <b></b></span>
-        </div>
-      </section>
       <label class="scenario" id="scenarioRow" hidden>模擬情境
         <select id="scenario">
           <option value="front">正面見到對手</option>
@@ -226,7 +239,8 @@ let view='tune',selected=1,hold=null;
 const changedValues=(a,b)=>options.some(([k])=>a[k]!==b[k]);
 const dirty=()=>selected!==(live?.profile??1)||changedValues(draft,stored);
 const fault=v=>v===-1||v===-2||v===-4;
-const canDrive=()=>connected&&live.ready&&!live.running&&!live.locked&&!live.stale&&live.motorOK&&!busy&&!dirty()&&!live.cal.active;
+const canDrive=()=>connected&&live.ready&&!live.competition&&!live.running&&!live.locked&&!live.stale&&live.motorOK&&!busy&&!dirty()&&!live.cal.active;
+const modeName=competition=>competition?'比賽模式':'手機調校模式';
 const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
 function errorMessage(t=draft){
   if(t.pushRangeMm>t.targetMm)return '加速距離不可大過偵測距離。';
@@ -256,7 +270,13 @@ function renderTab(n){
   refresh();
 }
 function refresh(){
-  const running=!!live?.running, cal=live?.cal, lock=busy||!connected||running||!!cal?.active, modified=dirty(), invalid=errorMessage();
+  const running=!!live?.running, waiting=!!live?.autoStartPending, cal=live?.cal;
+  const lock=busy||!connected||running||waiting||!!cal?.active, modified=dirty(), invalid=errorMessage();
+  $('bootMode').hidden=demo||!Number.isInteger(live?.bootCompetition);
+  $('currentMode').textContent=modeName(live?.competition);
+  $('nextMode').textContent='下次通電 · '+modeName(live?.bootCompetition);
+  $('changeMode').textContent='改用'+modeName(!live?.bootCompetition);
+  $('changeMode').disabled=busy||!connected||running||!!cal?.active||!live?.storage||live.wheels.some(Boolean);
   groups[tab].forEach(([k,name,min,max,step,unit])=>{
     const slider=$(k), val=draft[k], text=unit==='cm'?Number((val/10).toFixed(1)):val;
     if(Number(slider.value)!==val)slider.value=val;
@@ -279,14 +299,16 @@ function refresh(){
   $('save').hidden=view!=='tune';
   $('save').disabled=lock||!modified||!!invalid||!live?.storage;
   $('pair').disabled=lock||!!invalid;
-  $('run').hidden=view==='control'&&(!running||!!live.manual);
-  $('run').classList.toggle('stop',running);
-  $('run').innerHTML=running?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>立即停車':demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>模擬測試':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試';
-  $('run').disabled=!running&&!canDrive();
+  $('run').hidden=(view==='control'&&!waiting&&(!running||!!live.manual))||(live?.competition&&!running&&!waiting);
+  $('run').classList.toggle('stop',running||waiting);
+  $('run').innerHTML=running?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>立即停車':waiting?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>取消自動起步':demo?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>模擬測試':'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>開始測試';
+  $('run').disabled=!running&&!waiting&&!canDrive();
   const msg=$('message');msg.className='';
   if(!connected){msg.textContent=initial?'正在連接車輛…':'已斷線，請檢查 tai Wi-Fi 連線。';msg.className='error'}
   else if(live.stale){msg.textContent='車輛讀數未更新。';msg.className='error'}
   else if(live.locked){msg.textContent='串口已鎖定停車，重啟 ESP32 先可測試。';msg.className='error'}
+  else if(waiting){msg.textContent='等候摩打板同兩隻對地感應器，自動起步。';}
+  else if(running&&live.competition){msg.textContent='比賽模式運作中，可關閉手機頁面。';}
   else if(live.manual){msg.textContent=demo?'手動模擬中，未連接實車。':'手動行駛中，放手即停。'}
   else if(running){msg.textContent=demo?'模擬測試中，未連接實車。':'測試中，離開頁面或失聯 1 秒會停車。'}
   else if(cal.active)msg.textContent='地面校準中，請保持車身靜止。';
@@ -296,6 +318,7 @@ function refresh(){
   else if(modified)msg.textContent=`「${profileNames[selected]}」尚未儲存。`;
   else if(!live.motorOK){msg.textContent='摩打板未回應，請檢查供電。';msg.className='error'}
   else if(!live.ready)msg.textContent='等候兩隻對地感應器確認地面。';
+  else if(live.competition)msg.textContent='比賽已停止。重新通電套用所選模式。';
   else if(view==='control')msg.textContent=demo?'模擬控制，未連接實車。':'手動待命，車尾沒有防跌感應器。';
   else if(live.mm.slice(0,3).every(fault))msg.textContent='車頭 ToF 冇讀數。開始測試後可原地搜尋。';
   else msg.textContent=demo?'模擬數據，未連接實車。':'兩側地面正常，可以開始測試。';
@@ -404,11 +427,11 @@ function paint(){
   $('action').classList.toggle('on',valid&&!!live.running);
   ['left','right'].forEach((id,i)=>$(id).textContent=valid?live.wheels[i]:'--');
   const yellowMask=live?.yellowMask;
-  $('yellowSensors').hidden=!Number.isInteger(yellowMask);
+  const yellowLive=valid&&Number.isInteger(yellowMask);
   $('yellowSensors').querySelectorAll('.yellow-status span').forEach((node,i)=>{
-    const hit=valid&&!!(yellowMask&(1<<i));
+    const hit=yellowLive&&!!(yellowMask&(1<<i));
     node.classList.toggle('hit',hit);
-    node.querySelector('b').textContent=valid?(hit?'偵測到':'未觸發'):'--';
+    node.querySelector('b').textContent=yellowLive?(hit?'偵測到':'未觸發'):'—';
   });
   sampleGraph();diagnostics(valid);plot();refresh();
 }
@@ -504,7 +527,7 @@ function simulate(route,data){
 }
 async function api(route,data){
   if(demo)return simulate(route,data);
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),route==='config'?2400:720);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),['config','boot-mode'].includes(route)?2400:720);
   try{
     const init={cache:'no-store',signal:controller.signal};
     if(data){init.method='POST';init.headers={'X-Sumo-Panel':'1'};init.body=new URLSearchParams(data)}
@@ -551,10 +574,12 @@ async function issue(route,extra={}){
     if((route==='start'||route==='manual')&&s.running)owned=s.epoch;
     receive(s,route==='config');
     if(route==='config')report(demo?(phoneSaved?'已儲存到此瀏覽器。':'只保留至關閉頁面。'):'已儲存到 ESP32。');
+    if(route==='boot-mode')report('已儲存。重新通電後會使用'+modeName(s.bootCompetition)+'。');
   }catch(e){if(id===requestId)failed(e)}
   finally{if(id===requestId){busy=false;refresh()}}
 }
 function leave(){
+  if(live?.competition)return;
   if(!busy&&owned===null)return;
   ++requestId;owned=null;hold=null;busy=false;
   if(demo){receive(simulate('stop'));return}
@@ -574,10 +599,17 @@ $('pair').onclick=()=>{
   });
 };
 $('save').onclick=()=>issue('config');
+$('changeMode').onclick=()=>{
+  const competition=live.bootCompetition?0:1, epoch=live.epoch;
+  const detail=competition?'下次通電確認地面後會自動起步。':'下次通電會停車等候手機指令。';
+  ask('下次通電用'+modeName(competition),detail,()=>{
+    if(live.epoch===epoch&&!$('changeMode').disabled)issue('boot-mode',{competition});
+  });
+};
 $('undo').onclick=()=>{selected=live.profile;draft={...stored};notice='';refresh()};
 $('reset').onclick=()=>ask('還原預設值？',`「${profileNames[selected]}」會回復預設值，儲存後先會生效。`,()=>{draft={...presets[selected]};notice='';refresh()});
 $('run').onclick=()=>{
-  if(live?.running){issue('stop');return}
+  if(live?.running||live?.autoStartPending){issue('stop');return}
   const epoch=live.epoch;
   ask(demo?'開始模擬測試？':'開始實車測試？',demo?'預覽不會啟動實車。':'摩打會立即啟動。請確認車輛在場內，雙手已離開車輪。',()=>{
     if(live.epoch!==epoch||$('run').disabled||document.hidden){report('狀態已變更，請重新確認。',true);return}
