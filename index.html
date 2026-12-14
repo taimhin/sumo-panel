@@ -167,8 +167,8 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
   <section class="yellow-sensors" id="yellowSensors" aria-labelledby="yellowTitle">
     <h2 class="yellow-title" id="yellowTitle">黃色感應器</h2>
     <div class="yellow-status">
-      <span>左側 D33 <b>—</b></span><span>右側 D26 <b>—</b></span>
-      <span>左後 D14 <b>—</b></span><span>右後 D13 <b>—</b></span>
+      <span>左前 D14 <b>—</b></span><span>右前 D25 <b>—</b></span>
+      <span>左後 D27 <b>—</b></span><span>右後 D26 <b>—</b></span>
     </div>
   </section>
 </section>
@@ -203,10 +203,10 @@ header{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-ins
           <option value="front">正面見到對手</option>
           <option value="clear">前方冇目標</option>
           <option value="offline">三隻車頭 ToF 冇讀數</option>
-          <option value="yellowLeft">左側 D33 偵測到</option>
-          <option value="yellowRight">右側 D26 偵測到</option>
-          <option value="yellowRearLeft">左後 D14 偵測到</option>
-          <option value="yellowRearRight">右後 D13 偵測到</option>
+          <option value="yellowLeft">左前 D14 偵測到</option>
+          <option value="yellowRight">右前 D25 偵測到</option>
+          <option value="yellowRearLeft">左後 D27 偵測到</option>
+          <option value="yellowRearRight">右後 D26 偵測到</option>
           <option value="edge">見到對手同時遇到場邊</option>
         </select>
       </label>
@@ -240,8 +240,12 @@ const presets=[{...defaults,searchSpeed:7,approachSpeed:14,pushSpeed:18,insideSp
 const profileNames=['保守','平衡','進取'];
 const labels=['左前方','正前方','右前方','左前地面','右前地面'];
 const actions={STOP:'已停車',WAIT_GROUND:'等候地面',CONFIRM_GROUND:'確認地面',BACK:'避邊後退',TURN_LEFT:'避邊左轉',TURN_RIGHT:'避邊右轉',SEARCH_LEFT:'向左搜尋',SEARCH_RIGHT:'向右搜尋',PUSH:'正面推進',APPROACH:'向前追蹤',TRACK_LEFT:'向左追蹤',TRACK_RIGHT:'向右追蹤'};
-actions.YELLOW_LEFT='黃色偵測 · 左轉';
-actions.YELLOW_RIGHT='黃色偵測 · 右轉';
+actions.YELLOW_FRONT_PUSH='黃色前方雙側 · 直線推進';
+actions.YELLOW_FRONT_LEFT='左前黃色 · 向左追';
+actions.YELLOW_FRONT_RIGHT='右前黃色 · 向右追';
+actions.YELLOW_REAR_LEFT='左後黃色 · 左轉回頭';
+actions.YELLOW_REAR_RIGHT='右後黃色 · 右轉回頭';
+
 let draft={...defaults}, stored={...defaults}, live=null, tab=0, busy=false, connected=false, notice='',noticeError=false, owned=null, requestId=0, fetching=false, initial=true, msgTimer;
 Object.assign(actions,{RELOCK_LEFT:'向左搵返',RELOCK_RIGHT:'向右搵返',WAIT_FRONT:'前方失聯',MAN_FORWARD:'手動前進',MAN_LEFT:'手動左轉',MAN_RIGHT:'手動右轉',MAN_BACK:'手動後退'});
 let view='tune',selected=1,hold=null;
@@ -405,7 +409,7 @@ function diagnostics(valid){
     if(!live.motorOK)errors.push('摩打板未回應');
     live.mm.forEach((v,i)=>{
       if(fault(v))errors.push(labels[i]+({'-5':'I²C 通訊失敗','-4':'未接','-2':'異常','-1':'失聯'})[v]);
-      else if(i>2&&(v===-3||v>=stored.edgeMm))errors.push(labels[i]+(v===-3?'無反射':'到達警戒線'));
+      else if(i>2&&(v===-3||v>stored.edgeMm))errors.push(labels[i]+(v===-3?'無反射':'到達警戒線'));
     });
     if(live.batteryEnabled&&live.batteryMv<=0)errors.push('電壓讀取失敗');
     else if(live.lowMv>0&&live.batteryMv>0&&live.batteryMv<=live.lowMv)errors.push('電池電壓偏低');
@@ -429,7 +433,7 @@ function paint(){
   const aimed=valid&&live.running?({APPROACH:1,PUSH:1,TRACK_LEFT:0,TRACK_RIGHT:2})[live.action]:null;
   labels.forEach((_,i)=>{
     const node=$('s'+i),v=valid?live.mm[i]:-1,ground=i>=3;
-    const hit=!ground&&v>0&&v<=stored.targetMm,edge=ground&&(v===-3||v>=stored.edgeMm);
+    const hit=!ground&&v>0&&v<=stored.targetMm,edge=ground&&(v===-3||v>stored.edgeMm);
     node.classList.toggle('hit',hit);node.classList.toggle('warn',ground&&(v<=0||edge));
     node.classList.toggle('aim',hit&&aimed===i);
     const val=node.querySelector('strong');
@@ -472,7 +476,7 @@ if(demo){try{
 }catch{}}
 const fragment=location.hash.slice(6),incomingSlot=Number(new URLSearchParams(fragment).get('profile')??1);
 let incoming=!demo&&location.hash.startsWith('#tune=')&&[0,1,2].includes(incomingSlot)?readProfile(fragment):null;
-let phoneSaved=true,simStart=0,calStart=0;
+let phoneSaved=true,simStart=0,calStart=0,simLastSearchFlip=0,simTurnRight=true,simSearching=false;
 const yellowScenarios={yellowLeft:1,yellowRight:2,yellowRearLeft:4,yellowRearRight:8};
 $('scenario').onchange=()=>receive(simulate('state'));
 function simulate(route,data){
@@ -505,9 +509,14 @@ function simulate(route,data){
   const floor=edgeActive?[t.edgeMm+12,41]:[40+wave(340,1),41+wave(280,1)];
   if(edgeActive&&!d&&mock.action!=='BACK')mock.edge={side:1,mm:[...floor],ackUs:1700,failed:0};
   mock.mm=[...front,...floor];
-  const floorClear=floor.every(mm=>mm>0&&mm<t.edgeMm);
+  const floorClear=floor.every(mm=>mm>0&&mm<=t.edgeMm);
   mock.ready=Number(!mock.running&&!mock.cal.active&&floorClear);
   let action='STOP',wheels=[0,0];
+  const frontHits=mock.yellowMask&3,rearHits=mock.yellowMask&12;
+  const targetNow=!!mock.yellowMask||front.some(mm=>mm>0&&mm<=t.targetMm);
+  if(targetNow){simSearching=false}
+  else if(!simSearching){simSearching=true;simLastSearchFlip=now}
+  else if(now-simLastSearchFlip>=900){simTurnRight=!simTurnRight;simLastSearchFlip=now}
   if(mock.running){
     if(edgeActive){
       action=d?'WAIT_GROUND':'BACK';
@@ -517,18 +526,28 @@ function simulate(route,data){
     }else if(d){
       action=['','MAN_FORWARD','MAN_LEFT','MAN_RIGHT','MAN_BACK'][d];
       wheels=[null,[v,v],[-v,v],[v,-v],[-b,-b]][d];
+    }else if(frontHits===3){
+      action='YELLOW_FRONT_PUSH';wheels=[t.pushSpeed,t.pushSpeed];
+    }else if(frontHits===1){
+      action='YELLOW_FRONT_LEFT';wheels=[t.insideSpeed,t.pushSpeed];
+    }else if(frontHits===2){
+      action='YELLOW_FRONT_RIGHT';wheels=[t.pushSpeed,t.insideSpeed];
     }else if(front[1]>0&&front[1]<=t.targetMm){
       const close=front[1]<=t.pushRangeMm;
       action=close?'PUSH':'APPROACH';
       const speed=close?t.pushSpeed:t.approachSpeed;
       wheels=[speed,speed];
-    }else if(mock.yellowMask){
-      const left=!!(mock.yellowMask&5);
-      action=left?'YELLOW_LEFT':'YELLOW_RIGHT';
-      wheels=left?[-s,s]:[s,-s];
+    }else if(front[0]>0&&front[0]<=t.targetMm){
+      action='TRACK_LEFT';wheels=[t.insideSpeed,t.approachSpeed];
+    }else if(front[2]>0&&front[2]<=t.targetMm){
+      action='TRACK_RIGHT';wheels=[t.approachSpeed,t.insideSpeed];
+    }else if(rearHits){
+      const right=rearHits===8||(rearHits===12&&simTurnRight);
+      action=right?'YELLOW_REAR_RIGHT':'YELLOW_REAR_LEFT';
+      wheels=right?[t.turnSpeed,-t.turnSpeed]:[-t.turnSpeed,t.turnSpeed];
     }else{
-      action='SEARCH_RIGHT';
-      wheels=[s,-s];
+      action=simTurnRight?'SEARCH_RIGHT':'SEARCH_LEFT';
+      wheels=simTurnRight?[s,-s]:[-s,s];
     }
   }
   mock.action=action;
